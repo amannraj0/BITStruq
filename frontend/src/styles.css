@@ -38,6 +38,8 @@
   }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
   ::selection { background: rgb(255 212 71 / 0.35); }
+  /* students must see the real characters (!=, <=), not ligature glyphs */
+  code, pre, kbd, .font-mono, .cm-content { font-variant-ligatures: none; }
   :focus-visible { outline: 2px solid var(--color-hi); outline-offset: 2px; border-radius: 6px; }
   * { scrollbar-width: thin; scrollbar-color: rgb(160 185 255 / 0.25) transparent; }
 }

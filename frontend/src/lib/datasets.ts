@@ -41,15 +41,30 @@ export const EXERCISES: Exercise[] = [
   { id: "e8", prompt: "What is the second-highest CGPA? (A classic interview question.)", hint: "The highest CGPA that is less than the maximum.", ordered: false, solution: "SELECT MAX(cgpa) AS second_highest FROM students WHERE cgpa < (SELECT MAX(cgpa) FROM students);" },
 ];
 
-/** Compare by values only (column names may differ). Order matters only when the exercise asks for it. */
-export function sameResult(a: Record<string, unknown>[], b: Record<string, unknown>[], ordered: boolean): boolean {
-  if (a.length !== b.length) return false;
-  const norm = (rows: Record<string, unknown>[]) =>
-    rows.map((r) => JSON.stringify(Object.values(r).map((v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v))));
-  const x = norm(a), y = norm(b);
+/**
+ * Is the user's result a correct answer? Column names don't matter and extra columns are allowed:
+ * every expected column must equal some column of the user's result (same values, same row count).
+ * Row order matters only when the question asks for an order.
+ */
+export function sameResult(got: Record<string, unknown>[], expected: Record<string, unknown>[], ordered: boolean): boolean {
+  if (got.length !== expected.length) return false;
+  if (expected.length === 0) return true;
+  const norm = (v: unknown) => JSON.stringify(typeof v === "number" ? Math.round(v * 1000) / 1000 : v);
+  const cols = (rows: Record<string, unknown>[]) => {
+    const keys = Object.keys(rows[0]);
+    return keys.map((k) => rows.map((r) => norm(r[k])));
+  };
+  const key = (col: string[]) => (ordered ? col : [...col].sort()).join("\u0000");
   if (!ordered) {
-    x.sort();
-    y.sort();
+    // rows can come back in any order, but values in one row must stay together:
+    // compare whole rows projected onto the matched columns
+    const g = cols(got), e = cols(expected);
+    const match = e.map((ec) => g.findIndex((gc) => key(gc) === key(ec)));
+    if (match.some((i) => i < 0)) return false;
+    const rows = (src: string[][], idx: number[]) => src[0].map((_, r) => idx.map((c) => src[c][r]).join("\u0001")).sort();
+    const a = rows(g, match), b = rows(e, e.map((_, i) => i));
+    return a.every((v, i) => v === b[i]);
   }
-  return x.every((v, i) => v === y[i]);
+  const g = cols(got);
+  return cols(expected).every((ec) => g.some((gc) => key(gc) === key(ec)));
 }

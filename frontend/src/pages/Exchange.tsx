@@ -110,7 +110,7 @@ export function Exchange() {
           <Field label="Role">
             <input className="field" required minLength={2} maxLength={80} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} placeholder="SDE Intern" />
           </Field>
-          <Field label="Your name" hint="optional, leave blank to post anonymously">
+          <Field label="Your name" hint="optional, blank = anonymous">
             <input className="field" maxLength={60} value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
           </Field>
           <Field label="Tags" hint="comma separated">
