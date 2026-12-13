@@ -4,12 +4,12 @@
 
 **A study workspace for engineering students: practise SQL with auto-checked questions, revise PPS and DSA with tested programs in four languages, compile and run code, ask an AI tutor, and read placement experiences.**
 
-[![Live site](https://img.shields.io/badge/live_site-open-ffd447?style=for-the-badge&labelColor=0e1f45)](LIVE_URL)
+[![Live site](https://img.shields.io/badge/live_site-open-ffd447?style=for-the-badge&labelColor=0e1f45)](https://bit-struq.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/amannraj0/BITStruq/ci.yml?branch=main&label=CI&style=for-the-badge&labelColor=0e1f45)](https://github.com/amannraj0/BITStruq/actions/workflows/ci.yml)
 [![Vault programs](https://img.shields.io/badge/vault-80%2F80_programs_pass-4fd6a0?style=for-the-badge&labelColor=0e1f45)](tools/check_vault.py)
 [![License: MIT](https://img.shields.io/badge/license-MIT-79c0ff?style=for-the-badge&labelColor=0e1f45)](LICENSE)
 
-[**Open the live site**](LIVE_URL) · [API docs](LIVE_URL/api/docs) · [How it is built](#-how-it-is-built) · [For interviewers](#-for-interviewers)
+[**Open the live site**](https://bit-struq.vercel.app) · [API docs](https://bit-struq.vercel.app/api/docs) · [How it is built](#-how-it-is-built) · [For interviewers](#-for-interviewers)
 
 </div>
 
@@ -75,7 +75,7 @@ Browser (React 19 + TypeScript)                 Vercel  ────────
 
 | Check | What it proves | Where |
 |---|---|---|
-| **API tests** (16) | Pagination, search, validation messages, input cleaning, honeypot, rate limits, admin auth, Gemini key in a header (not the URL), Judge0 polling and its deadline. One test runs against **real Postgres** (a service container in CI). | `backend/tests/` |
+| **API tests** (17) | Pagination, search, validation messages, input cleaning, honeypot, rate limits, admin auth, Gemini key in a header (not the URL), Judge0 polling and its deadline. One test runs against **real Postgres** (a service container in CI). | `backend/tests/` |
 | **Unit tests** (17) | SQL statement splitting, result normalisation, the practice-answer checker (column names ignored, extra columns allowed, rows can't be mixed up), base64 round-trip of Unicode code, AI answer parsing. Each practice question's reference solution runs on the sample data. | `frontend/src/test/` |
 | **Vault check** | All 20 topics × 4 languages are compiled (`gcc/g++ -Wall -Werror`, `javac`) and run with their input, and the output must match `expected.txt` byte for byte. | `tools/check_vault.py` |
 | **End-to-end** (Playwright) | A real browser covers the main flows: load the database, solve a question, open a Vault program in the Playground, post and search an experience, send feedback, open the assistant, see the 404 page. Any uncaught page error fails the run. | `tools/e2e.py` |

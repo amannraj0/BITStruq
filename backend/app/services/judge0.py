@@ -25,8 +25,11 @@ async def run(client: httpx.AsyncClient, settings: Settings, language_id: int, s
     deadline = time.monotonic() + settings.exec_timeout_s
     try:
         res = await client.post(f"{base}/submissions", params={"base64_encoded": "true", "fields": "token"}, json=payload, headers=headers, timeout=10)
+        if res.status_code in (401, 403):
+            # RapidAPI answers 403 when the key is valid but not subscribed to this API
+            raise UpstreamError(503, "The code runner isn't available right now (its API subscription is inactive).")
         if res.status_code == 429:
-            raise UpstreamError(429, "The code runner's daily quota is used up. Try again later.")
+            raise UpstreamError(429, "The code runner is busy or its free quota is used up. Try again in a minute.")
         if res.status_code not in (200, 201):
             raise UpstreamError(502, f"The code runner rejected the submission ({res.status_code}).")
         token = res.json()["token"]

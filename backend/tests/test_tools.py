@@ -63,3 +63,10 @@ async def test_execute_rejects_unknown_language(client):
 async def test_languages(client):
     names = [lang["name"] for lang in (await client.get("/api/languages")).json()]
     assert names == ["Python 3", "C (GCC)", "C++ (GCC)", "Java"]
+
+
+@respx.mock
+async def test_execute_unsubscribed_key_is_explained(client):
+    respx.post(f"{J0}/submissions").mock(return_value=httpx.Response(403, json={"message": "You are not subscribed to this API."}))
+    r = await client.post("/api/execute", json={"language_id": 92, "source_code": b64("print(1)"), "stdin": ""})
+    assert r.status_code == 503 and "subscription" in r.json()["detail"]
