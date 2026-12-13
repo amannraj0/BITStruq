@@ -127,7 +127,12 @@ export function Playground() {
               )}
             </div>
             <div className="well min-h-64 flex-1 overflow-auto p-4 font-mono text-[13.5px] leading-relaxed">
-              {running && <span className="text-muted">Compiling and running…</span>}
+              {running && (
+                <span className="text-muted">
+                  Compiling and running…
+                  <span className="mt-1 block text-faint">The free runner usually takes 3 to 15 s{lang.label === "Java" ? ", and Java up to 25 s" : ""}.</span>
+                </span>
+              )}
               {!running && error && <span className="text-coral">{error}</span>}
               {!running && !error && !result && <span className="text-faint">Press Run (or Ctrl + Enter) to see the output.</span>}
               {!running && result && (
