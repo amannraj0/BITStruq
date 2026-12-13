@@ -75,7 +75,7 @@ Browser (React 19 + TypeScript)                 Vercel  ────────
 
 | Check | What it proves | Where |
 |---|---|---|
-| **API tests** (22) | Pagination, search, validation messages, input cleaning, honeypot, rate limits, admin auth, Gemini key in a header (not the URL), and both runners: Wandbox result mapping (success, compile error, runtime error, timeout, Java `public class` adaptation) and Judge0 polling with its deadline. One test runs against **real Postgres** (a service container in CI). | `backend/tests/` |
+| **API tests** (23) | Pagination, search, validation messages, input cleaning, honeypot, rate limits, admin auth, Gemini key in a header (not the URL), and both runners: Wandbox result mapping (success, compile error, runtime error, timeout, retry when busy, Java `public class` adaptation) and Judge0 polling with its deadline. One test runs against **real Postgres** (a service container in CI). | `backend/tests/` |
 | **Unit tests** (17) | SQL statement splitting, result normalisation, the practice-answer checker (column names ignored, extra columns allowed, rows can't be mixed up), base64 round-trip of Unicode code, AI answer parsing. Each practice question's reference solution runs on the sample data. | `frontend/src/test/` |
 | **Vault check** | All 20 topics × 4 languages are compiled (`gcc/g++ -Wall -Werror`, `javac`) and run with their input, and the output must match `expected.txt` byte for byte. | `tools/check_vault.py` |
 | **End-to-end** (Playwright) | A real browser covers the main flows: load the database, solve a question, open a Vault program in the Playground, post and search an experience, send feedback, open the assistant, see the 404 page. Any uncaught page error fails the run. | `tools/e2e.py` |

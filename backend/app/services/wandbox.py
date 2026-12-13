@@ -1,7 +1,9 @@
 """Wandbox (https://wandbox.org): a free public compiler service, no API key. Default runner."""
 
+import asyncio
 import base64
 import re
+import time
 
 import httpx
 
@@ -66,15 +68,28 @@ async def run(client: httpx.AsyncClient, settings: Settings, language_id: int, s
         "options": OPTIONS[language_id],
         "save": False,
     }
-    try:
-        res = await client.post(f"{settings.wandbox_url}/api/compile.json", json=body, timeout=settings.exec_timeout_s)
-    except httpx.TimeoutException as e:
-        raise UpstreamError(504, f"Your program didn't finish within {settings.exec_timeout_s:.0f} s. Is there an infinite loop?") from e
-    except httpx.HTTPError as e:
-        raise UpstreamError(502, "Could not reach the code runner.") from e
-    if res.status_code != 200:
-        raise UpstreamError(502, f"The code runner returned an error ({res.status_code}).")
-    data = res.json()
-    if str(data.get("status")) == "126" and "Resource temporarily unavailable" in (data.get("compiler_error") or ""):
-        raise UpstreamError(503, "The code runner is busy. Try again in a few seconds.")
-    return to_result(data)
+    # Wandbox sometimes answers "Resource temporarily unavailable" when its sandboxes are full; that's
+    # transient, so retry with back-off while the overall deadline allows.
+    deadline = time.monotonic() + settings.exec_timeout_s
+    delay = 1.0
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 1:
+            raise UpstreamError(503, "The code runner is busy. Try again in a few seconds.")
+        try:
+            res = await client.post(f"{settings.wandbox_url}/api/compile.json", json=body, timeout=remaining)
+        except httpx.TimeoutException as e:
+            raise UpstreamError(504, f"Your program didn't finish within {settings.exec_timeout_s:.0f} s. Is there an infinite loop?") from e
+        except httpx.HTTPError as e:
+            raise UpstreamError(502, "Could not reach the code runner.") from e
+        if res.status_code != 200:
+            raise UpstreamError(502, f"The code runner returned an error ({res.status_code}).")
+        data = res.json()
+        if not _busy(data):
+            return to_result(data)
+        await asyncio.sleep(min(delay, max(0.0, deadline - time.monotonic() - 1)))
+        delay *= 1.8
+
+
+def _busy(data: dict) -> bool:
+    return str(data.get("status")) == "126" and "Resource temporarily unavailable" in (data.get("compiler_error") or "")

@@ -125,3 +125,18 @@ async def test_wandbox_timeout(client):
     respx.post(WB).mock(side_effect=httpx.ReadTimeout("slow"))
     r = await client.post("/api/execute", json={"language_id": 54, "source_code": b64("int main(){for(;;);}"), "stdin": ""})
     assert r.status_code == 504 and "infinite loop" in r.json()["detail"]
+
+
+@respx.mock
+async def test_wandbox_retries_when_busy(client, monkeypatch):
+    import app.services.wandbox as wb
+
+    async def no_sleep(_):
+        return None
+
+    monkeypatch.setattr(wb.asyncio, "sleep", no_sleep)
+    busy = httpx.Response(200, json={"status": "126", "compiler_error": "Error: OCI runtime error: crun: clone: Resource temporarily unavailable\n"})
+    ok = httpx.Response(200, json={"status": "0", "program_output": "Java ok\n"})
+    route = respx.post(WB).mock(side_effect=[busy, busy, ok])
+    r = await client.post("/api/execute", json={"language_id": 62, "source_code": b64("class Main{}"), "stdin": ""})
+    assert r.status_code == 200 and base64.b64decode(r.json()["stdout"]) == b"Java ok\n" and route.call_count == 3
