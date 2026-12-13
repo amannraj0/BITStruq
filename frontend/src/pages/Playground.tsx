@@ -77,10 +77,10 @@ export function Playground() {
     <main className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6">
       <TitleBlock
         title="Code Playground"
-        purpose="Write a program, give it input, and run it on a sandboxed Judge0 server. Your code is kept on this device, per language."
+        purpose="Write a program, give it input, and run it on Wandbox, a free sandboxed compiler service. Your code is kept on this device, per language."
         facts={[
           { k: "Language", v: lang.name },
-          { k: "Limits", v: "5 s CPU, 256 MB" },
+          { k: "Time limit", v: "25 s per run" },
         ]}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">

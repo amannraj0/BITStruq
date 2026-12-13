@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from ..config import Settings, get_settings
 from ..ratelimit import RateLimiter
 from ..schemas import LANGUAGES, ChatRequest, ChatResponse, ExecutionRequest, ExecutionResult
-from ..services import gemini, judge0
+from ..services import gemini, judge0, wandbox
 
 router = APIRouter(prefix="/api", tags=["tools"])
 ai_limit = RateLimiter(get_settings().rate_ai_per_min, "AI")
@@ -29,5 +29,6 @@ async def languages():
 async def execute(body: ExecutionRequest, settings: Settings = Depends(get_settings)):
     if body.language_id not in LANGUAGES:
         raise HTTPException(422, f"Unsupported language id {body.language_id}")
+    runner = judge0 if settings.runner == "judge0" else wandbox
     async with httpx.AsyncClient() as client:
-        return await judge0.run(client, settings, body.language_id, body.source_code, body.stdin)
+        return await runner.run(client, settings, body.language_id, body.source_code, body.stdin)

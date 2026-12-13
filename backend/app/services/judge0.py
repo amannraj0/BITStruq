@@ -19,7 +19,7 @@ async def run(client: httpx.AsyncClient, settings: Settings, language_id: int, s
         "language_id": language_id,
         "source_code": source_b64,
         "stdin": stdin_b64,
-        "cpu_time_limit": 5,
+        "cpu_time_limit": 5,  # Judge0 runner (optional): set RUNNER=judge0 and JUDGE0_API_KEY
         "memory_limit": 256_000,
     }
     deadline = time.monotonic() + settings.exec_timeout_s

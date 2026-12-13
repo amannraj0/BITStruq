@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import __version__
-from .config import get_settings
+from .config import get_settings, runner_ready
 from .deps import get_store
 from .logging import setup_logging
 from .routers import content, tools
@@ -81,7 +81,8 @@ async def health(request: Request):
         "database": "postgres" if store.__class__.__name__ == "PostgresStore" else "memory",
         "database_ok": db,
         "ai": bool(settings.gemini_api_key),
-        "runner": bool(settings.judge0_api_key),
+        "runner": runner_ready(settings),
+        "runner_backend": settings.runner,
     }
 
 

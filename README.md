@@ -23,7 +23,7 @@ Students preparing for exams and placements jump between many tools. They need s
 |---|---|
 | **SQL Sandbox** | Write SQL and run it **in your browser** (no server, works offline). Load a sample college database, then answer **8 practice questions**. When you run your query, it is checked automatically against the expected rows. |
 | **Algo Vault** | **20 syllabus topics** (PPS and DSA modules I to V). Each one has a short explanation, key points, time and space cost, and a **complete program in C, C++, Python and Java**. All **80 programs are compiled and run in CI**, and each must print exactly its documented output. |
-| **Code Playground** | Write a program, give it input, and run it on a sandboxed judge (Judge0) in C, C++, Python 3 or Java. Any Vault program opens here with one click. |
+| **Code Playground** | Write a program, give it input, and run it in a sandbox (GCC 13, OpenJDK 22, CPython 3.12) through [Wandbox](https://wandbox.org), a free public compiler service. Judge0 is supported as an alternative backend. Any Vault program opens here with one click. |
 | **Campus Exchange** | Read and share placement and internship experiences: rounds, questions, and what to prepare. Searchable by company, role or topic. |
 | **Study assistant** | Gemini 2.5 Flash, one shortcut away (`Ctrl + I`). It knows which tool you're in and can read your editor, so you can ask *"why doesn't this work?"*. Its code answers can be inserted straight into the editor. |
 
@@ -40,7 +40,7 @@ Students preparing for exams and placements jump between many tools. They need s
 
 ## 🏗 How it is built
 
-<img src="docs/img/arch.png" alt="Architecture: browser app, Vercel serverless FastAPI function, Neon Postgres, Gemini and Judge0" width="100%">
+<img src="docs/img/arch.png" alt="Architecture: browser app, Vercel serverless FastAPI function, Neon Postgres, Gemini and the code runner" width="100%">
 
 ```
 Browser (React 19 + TypeScript)                 Vercel  ──────────────────────────────────────────────
@@ -48,7 +48,7 @@ Browser (React 19 + TypeScript)                 Vercel  ────────
   Algo Vault   → programs bundled at build       /api/*        api/index.py → FastAPI (backend/app)
   Playground ─┐                                                    ├─ /api/snippets, /api/experiences ──► Neon Postgres
   Exchange   ─┼──── fetch("/api/…") same origin ───────────────────├─ /api/ai ─────────────────────────► Gemini 2.5 Flash
-  Assistant  ─┘                                                    ├─ /api/execute ────────────────────► Judge0 CE
+  Assistant  ─┘                                                    ├─ /api/execute ────────────────────► Wandbox (or Judge0)
                                                                    └─ /api/feedback, /api/health
 ```
 
@@ -64,7 +64,7 @@ Browser (React 19 + TypeScript)                 Vercel  ────────
 | React compiled **in the browser** by Babel on every visit; development builds of React | Vite production build, code-split. The editor and SQL engine load only on the pages that use them |
 | Backend on a free Render server that sleeps (≈50 s cold start); Supabase project that pauses | Vercel function + Neon; no sleeping server |
 | Gemini key sent in the request **URL** (ends up in logs) | Key sent in a header; prompt built server-side; readable errors for quota and timeouts |
-| Judge0 polled in an **unbounded `while True`** loop | Polling with back-off and a 20 s deadline; language allow-list; size limits |
+| Judge0 polled in an **unbounded `while True`** loop (and Judge0 has since dropped its free plan) | Runner behind one interface: Wandbox by default (free, no key), Judge0 optional; 25 s deadline, language allow-list, size limits |
 | `allow_origins=["*"]` with credentials | Same-origin in production; explicit dev origins only |
 | Unhandled DB errors → 500 **without** CORS headers, so the browser saw "Failed to fetch" | Every error is JSON with a message and a request id |
 | Admin panel protected by a password written in the page source (`"bitstruq"`) | Feedback stored server-side; inbox needs a bearer token from an env var, compared in constant time |
@@ -75,7 +75,7 @@ Browser (React 19 + TypeScript)                 Vercel  ────────
 
 | Check | What it proves | Where |
 |---|---|---|
-| **API tests** (17) | Pagination, search, validation messages, input cleaning, honeypot, rate limits, admin auth, Gemini key in a header (not the URL), Judge0 polling and its deadline. One test runs against **real Postgres** (a service container in CI). | `backend/tests/` |
+| **API tests** (22) | Pagination, search, validation messages, input cleaning, honeypot, rate limits, admin auth, Gemini key in a header (not the URL), and both runners: Wandbox result mapping (success, compile error, runtime error, timeout, Java `public class` adaptation) and Judge0 polling with its deadline. One test runs against **real Postgres** (a service container in CI). | `backend/tests/` |
 | **Unit tests** (17) | SQL statement splitting, result normalisation, the practice-answer checker (column names ignored, extra columns allowed, rows can't be mixed up), base64 round-trip of Unicode code, AI answer parsing. Each practice question's reference solution runs on the sample data. | `frontend/src/test/` |
 | **Vault check** | All 20 topics × 4 languages are compiled (`gcc/g++ -Wall -Werror`, `javac`) and run with their input, and the output must match `expected.txt` byte for byte. | `tools/check_vault.py` |
 | **End-to-end** (Playwright) | A real browser covers the main flows: load the database, solve a question, open a Vault program in the Playground, post and search an experience, send feedback, open the assistant, see the 404 page. Any uncaught page error fails the run. | `tools/e2e.py` |
@@ -88,7 +88,7 @@ The end-to-end test found two real bugs during the rebuild:
 ## 🔐 Security and abuse protection
 
 - **Secrets** (`GEMINI_API_KEY`, `JUDGE0_API_KEY`, `DATABASE_URL`, `ADMIN_TOKEN`) exist only as Vercel environment variables. `.env` files are git-ignored.
-- **Input validation:** every field has a length limit, control characters are stripped, the snippet language must be one of 5 values, and Judge0 language ids are on an allow-list.
+- **Input validation:** every field has a length limit, control characters are stripped, the snippet language must be one of 5 values, and runner language ids are on an allow-list.
 - **Rate limits per IP:** AI 12/min, code runs 20/min, writes 6/min. The 429 response includes `Retry-After`.
 - **Bots:** public forms have a hidden honeypot field; the API rejects any submission that fills it in.
 - **SQL injection:** all queries are parameterised. Table and column names come from a fixed map, never from input.
@@ -110,7 +110,7 @@ cd frontend && npm ci && npm run dev           # http://localhost:5173
 ```
 
 - **With Postgres:** `docker compose up` starts Postgres and the API.
-- **Keys:** copy `backend/.env.example` to `backend/.env` and add your Gemini and Judge0 (RapidAPI) keys to enable the assistant and the runner.
+- **Keys:** copy `backend/.env.example` to `backend/.env` and add a Gemini key to enable the assistant. The runner uses Wandbox and needs no key (set `RUNNER=judge0` and `JUDGE0_API_KEY` to use Judge0 instead).
 
 **Tests:**
 
@@ -124,7 +124,7 @@ BASE=http://localhost:4173 python tools/e2e.py                 # after `npm run 
 **Deploy** (Vercel + Neon):
 1. Create a Neon project and copy the **pooled** connection string.
 2. Import this repo into Vercel. `vercel.json` already defines the build, the function and the routes.
-3. Set the environment variables `DATABASE_URL`, `GEMINI_API_KEY`, `JUDGE0_API_KEY`, and optionally `ADMIN_TOKEN`.
+3. Set the environment variables `DATABASE_URL` and `GEMINI_API_KEY`, and optionally `ADMIN_TOKEN`.
 
 ## 📁 Repository map
 
@@ -133,7 +133,7 @@ api/index.py              Vercel entry point → backend app
 backend/
   app/main.py             FastAPI app: middleware (request id, timing, JSON errors), health
   app/routers/            content.py (snippets, experiences, feedback) · tools.py (AI, execute)
-  app/services/           gemini.py · judge0.py (bounded polling)
+  app/services/           gemini.py · wandbox.py (default runner) · judge0.py (optional)
   app/repositories.py     Store protocol: PostgresStore (Neon) and MemoryStore
   app/schemas.py          Pydantic models with limits and input cleaning
   app/ratelimit.py        sliding-window limiter per IP
@@ -152,7 +152,7 @@ vercel.json               build, function, routes, security headers, region
 
 <details><summary><b>What is it, in one minute?</b></summary>
 
-BITStruq is a study workspace for engineering students. It has a SQL sandbox that runs entirely in the browser, with practice questions that are checked automatically. It has a syllabus vault where every one of 80 programs is compiled and run in CI. It also has a code runner backed by Judge0, an AI tutor that can read the student's editor, and a board for placement experiences. The site is React + TypeScript; the API is FastAPI deployed as a Vercel serverless function in front of Neon Postgres.
+BITStruq is a study workspace for engineering students. It has a SQL sandbox that runs entirely in the browser, with practice questions that are checked automatically. It has a syllabus vault where every one of 80 programs is compiled and run in CI. It also has a code runner (Wandbox, with Judge0 as an alternative), an AI tutor that can read the student's editor, and a board for placement experiences. The site is React + TypeScript; the API is FastAPI deployed as a Vercel serverless function in front of Neon Postgres.
 </details>
 
 <details><summary><b>Why run SQL in the browser instead of on the server?</b></summary>
@@ -179,8 +179,8 @@ On serverless platforms a function instance can be frozen between requests, and 
 
 - Per-IP sliding-window rate limits.
 - Input size limits.
-- A language allow-list for Judge0.
-- A 20 s deadline on polling.
+- A language allow-list for the runner.
+- A 25 s deadline on each run.
 - Honeypot fields on public forms.
 - Keys only on the server.
 
@@ -206,7 +206,7 @@ One caveat: rate-limit counters are in memory per function instance, so they're 
 | **Postgres / Neon** | A relational database / a hosted Postgres service with a free tier |
 | **Connection pooling** | Reusing database connections instead of opening a new one each time; PgBouncer does it for Neon |
 | **AlaSQL** | A SQL database written in JavaScript that runs inside the browser |
-| **Judge0** | An open-source service that compiles and runs code safely in a sandbox |
+| **Wandbox / Judge0** | Services that compile and run code safely in a sandbox |
 | **Rate limit** | A cap on how many requests one user can make per minute |
 | **Honeypot** | A hidden form field that people leave empty but bots fill in, which gives the bot away |
 | **CI** | Continuous integration: GitHub runs all the checks automatically on every push |
@@ -215,7 +215,7 @@ One caveat: rate-limit counters are in memory per function instance, so they're 
 ## Licence and credits
 
 - **Code:** MIT.
-- **Libraries and services:** AlaSQL, CodeMirror, React, FastAPI, Gemini (Google), Judge0 CE.
+- **Libraries and services:** AlaSQL, CodeMirror, React, FastAPI, Gemini (Google), Wandbox, Judge0 CE.
 - **Fonts:** Bricolage Grotesque, Schibsted Grotesk, JetBrains Mono (SIL OFL).
 
 Built by **Aman Raj**, B.Tech CSE, BIT Mesra. [GitHub](https://github.com/amannraj0) · [LinkedIn](https://www.linkedin.com/in/aman-raj-a46aa431b)

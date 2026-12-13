@@ -26,7 +26,7 @@ const TOOLS = [
     to: "/playground",
     icon: Play,
     name: "Code Playground",
-    what: "Write a program, give it input, and compile and run it on a sandboxed judge. Errors come back the way a compiler prints them.",
+    what: "Write a program, give it input, and compile and run it in a sandbox (GCC 13, OpenJDK 22, CPython 3.12). Errors come back the way the compiler prints them.",
     fact: "C, C++, Python 3, Java",
     preview: "$ gcc main.c && ./a.out < input.txt\nLargest: 12",
   },

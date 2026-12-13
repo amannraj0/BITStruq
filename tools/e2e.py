@@ -1,7 +1,7 @@
 """End-to-end smoke test: drives the built site (vite preview) against the API with Playwright.
 
     BASE=http://localhost:4173 python tools/e2e.py
-Assumes the API runs without DATABASE_URL (in-memory store) and without AI / runner keys.
+Assumes the API runs without DATABASE_URL (in-memory store), without an AI key, and with RUNNER=judge0 but no Judge0 key.
 """
 
 import asyncio
