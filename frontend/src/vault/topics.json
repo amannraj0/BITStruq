@@ -1,0 +1,262 @@
+[
+ {
+  "module": "PPS · Module I",
+  "title": "Flowchart & Pseudo-code",
+  "summary": "Before writing code, describe the algorithm: a flowchart shows the flow with standard symbols (oval start/stop, parallelogram input/output, diamond decision), and pseudo-code writes the same steps in plain structured English. The program below is a direct translation of the pseudo-code in its comments.",
+  "points": [
+   "Start → Input → Process → Output → Stop is the shape of almost every first program.",
+   "A diamond (decision) becomes an if/else; a loop arrow becomes while/for.",
+   "Writing pseudo-code first separates what the algorithm does from the syntax of a language."
+  ],
+  "time": "O(1)",
+  "space": "O(1)",
+  "id": "pps1"
+ },
+ {
+  "module": "PPS · Module I",
+  "title": "Variables, Types & Memory",
+  "summary": "A variable names a block of memory, and its type decides how many bytes it uses and how those bits are read. The same value behaves differently by type: dividing two integers drops the fraction, and a character is stored as a number (its ASCII code).",
+  "points": [
+   "int / int is integer division: 7 / 2 is 3, not 3.5.",
+   "Make one operand a float (7 / 2.0) to keep the fraction.",
+   "char is a small integer: 'A' is stored as 65."
+  ],
+  "time": "O(1)",
+  "space": "O(1)",
+  "id": "pps2"
+ },
+ {
+  "module": "PPS · Module II",
+  "title": "Program Structure & Operators",
+  "summary": "A C program is headers, then main(), then declarations and statements. Operator precedence decides evaluation order: * / % bind tighter than + -, and parentheses override both. The sign of % differs between languages, a classic exam trap.",
+  "points": [
+   "Precedence: () then * / % then + -, evaluated left to right.",
+   "In C, C++ and Java, -17 % 5 is -2 (sign follows the dividend).",
+   "In Python, -17 % 5 is 3 (sign follows the divisor)."
+  ],
+  "time": "O(1)",
+  "space": "O(1)",
+  "id": "pps3"
+ },
+ {
+  "module": "PPS · Module II",
+  "title": "Input & Conditional Statements",
+  "summary": "Programs read input and choose a branch. An if / else-if ladder checks conditions top to bottom and runs only the first one that is true, so the order of the checks matters.",
+  "points": [
+   "Put the most restrictive condition first (>= 90 before >= 80).",
+   "else catches everything the ladder did not match.",
+   "switch works on exact values; use an if ladder for ranges."
+  ],
+  "time": "O(1)",
+  "space": "O(1)",
+  "id": "pps4"
+ },
+ {
+  "module": "PPS · Module III",
+  "title": "Loops",
+  "summary": "Loops repeat work until a condition fails. The digit loop is a pattern worth memorising: n % 10 gives the last digit and n / 10 removes it, so one while loop can sum, count or reverse the digits of a number.",
+  "points": [
+   "while when the number of steps isn't known up front; for when it is.",
+   "n % 10 → last digit, n / 10 → drop last digit.",
+   "Each pass removes one digit, so the loop runs O(d) times for d digits."
+  ],
+  "time": "O(d)",
+  "space": "O(1)",
+  "id": "pps5"
+ },
+ {
+  "module": "PPS · Module III",
+  "title": "Arrays & Strings",
+  "summary": "An array stores values of one type in consecutive memory, so any element is reachable by index in O(1). A string in C is a char array ending in '\\0'. Two indexes walking inwards from both ends is the standard way to test a palindrome.",
+  "points": [
+   "Indexes run from 0 to n-1; reading a[n] is out of bounds.",
+   "One pass can track both max and min.",
+   "Two pointers (i from the left, j from the right) check a palindrome in n/2 steps."
+  ],
+  "time": "O(n)",
+  "space": "O(n)",
+  "id": "pps6"
+ },
+ {
+  "module": "PPS · Module IV",
+  "title": "Functions & Recursion",
+  "summary": "A function packages a task behind a name, parameters and a return value. A recursive function calls itself on a smaller input and needs a base case to stop. Each call gets its own stack frame, so recursion depth costs memory.",
+  "points": [
+   "Every recursion needs a base case (0! = 1) and progress towards it.",
+   "Factorial makes n calls: O(n) time and O(n) stack.",
+   "Naive recursive Fibonacci is O(2ⁿ); the loop version here is O(n)."
+  ],
+  "time": "O(n)",
+  "space": "O(n) stack",
+  "id": "pps7"
+ },
+ {
+  "module": "PPS · Module V",
+  "title": "Structures & typedef",
+  "summary": "A struct groups related fields of different types into one record, like a row in a table. typedef gives the type a short name. An array of structs is how C programs hold a list of records.",
+  "points": [
+   "Access fields with . on a struct and -> through a pointer.",
+   "typedef struct {...} Student; lets you write Student instead of struct Student.",
+   "Python and Java use classes for the same idea."
+  ],
+  "time": "O(n)",
+  "space": "O(n)",
+  "id": "pps8"
+ },
+ {
+  "module": "PPS · Module V",
+  "title": "Pointers & Call by Reference",
+  "summary": "C passes arguments by value: a function gets copies. To change the caller's variables, pass their addresses (pointers) and write through them with *. This is call by reference, and it is how swap() works.",
+  "points": [
+   "&x is the address of x; *p is the value at address p.",
+   "swap(a, b) by value changes only the copies; swap(&a, &b) changes the originals.",
+   "Python and Java have no pointers to locals: return the new values or wrap them in an object."
+  ],
+  "time": "O(1)",
+  "space": "O(1)",
+  "id": "pps9"
+ },
+ {
+  "module": "DSA · Module I",
+  "title": "Class & Object",
+  "summary": "A class bundles data (fields) with the operations allowed on it (methods); an object is one instance. Encapsulation keeps the fields private so every change goes through a method that can enforce rules, such as never letting a balance go negative.",
+  "points": [
+   "Constructor sets a valid starting state.",
+   "Private fields + public methods = the object protects its own invariants.",
+   "C has no classes; a struct plus functions that take a pointer to it is the C equivalent."
+  ],
+  "time": "O(1) per operation",
+  "space": "O(1)",
+  "id": "dsa1"
+ },
+ {
+  "module": "DSA · Module II",
+  "title": "2-D Arrays & Matrix Multiplication",
+  "summary": "A 2-D array is a grid stored row by row (row-major in C, C++ and Java). Multiplying an n×m matrix by an m×p matrix sets each result cell to the dot product of a row and a column, which takes three nested loops.",
+  "points": [
+   "C[i][j] = Σₖ A[i][k] · B[k][j].",
+   "Columns of A must equal rows of B.",
+   "Three nested loops: O(n·m·p), which is O(n³) for square matrices."
+  ],
+  "time": "O(n³)",
+  "space": "O(n²)",
+  "id": "dsa2"
+ },
+ {
+  "module": "DSA · Module II",
+  "title": "Linked Lists",
+  "summary": "A singly linked list is a chain of nodes, each holding a value and a pointer to the next. Inserting at the head is O(1) because nothing has to shift, but reaching the k-th element means walking k links. Reversing a list in place takes three pointers: prev, curr, next.",
+  "points": [
+   "Insert at head: O(1). Insert at tail without a tail pointer: O(n).",
+   "Delete: link the previous node past the one being removed (and free it in C).",
+   "Reverse: flip each next pointer while walking, in O(n) time and O(1) space."
+  ],
+  "time": "O(n)",
+  "space": "O(n)",
+  "id": "dsa3"
+ },
+ {
+  "module": "DSA · Module III",
+  "title": "Stack",
+  "summary": "A stack is last-in, first-out (LIFO): push and pop both happen at the top in O(1). Checking balanced brackets is the textbook use: push every opener, and every closer must match the opener on top of the stack.",
+  "points": [
+   "push / pop / peek are all O(1).",
+   "An array-based stack needs an overflow check; a linked-list stack grows freely.",
+   "Also used for function calls, undo, expression evaluation and DFS."
+  ],
+  "time": "O(n)",
+  "space": "O(n)",
+  "id": "dsa4"
+ },
+ {
+  "module": "DSA · Module III",
+  "title": "Queue (Circular)",
+  "summary": "A queue is first-in, first-out (FIFO): enqueue at the rear, dequeue from the front. A circular array reuses the slots freed at the front by wrapping the indexes with % capacity, so neither operation ever shifts elements.",
+  "points": [
+   "front = (front + 1) % cap on dequeue; rear = (rear + 1) % cap on enqueue.",
+   "Keep a count to tell full from empty.",
+   "Used for BFS, scheduling and buffering."
+  ],
+  "time": "O(1) per operation",
+  "space": "O(capacity)",
+  "id": "dsa5"
+ },
+ {
+  "module": "DSA · Module IV",
+  "title": "Linear Search",
+  "summary": "Linear search checks every element in turn until it finds the target or runs out. It needs no ordering, which makes it the only option for unsorted data, but it costs O(n) comparisons in the worst case.",
+  "points": [
+   "Best case O(1) (first element), worst case O(n) (last element or absent).",
+   "Works on any list, sorted or not.",
+   "Return -1 (or None) to mean 'not found'."
+  ],
+  "time": "O(n)",
+  "space": "O(1)",
+  "id": "dsa6"
+ },
+ {
+  "module": "DSA · Module IV",
+  "title": "Binary Search",
+  "summary": "On a sorted array, binary search compares the target with the middle element and throws away the half that cannot contain it. Each step halves the range, so even a million elements need at most 20 comparisons.",
+  "points": [
+   "Only works on sorted data.",
+   "mid = lo + (hi - lo) / 2 avoids integer overflow on very large arrays.",
+   "The loop runs while lo <= hi; afterwards, lo is where the key would be inserted."
+  ],
+  "time": "O(log n)",
+  "space": "O(1)",
+  "id": "dsa7"
+ },
+ {
+  "module": "DSA · Module IV",
+  "title": "Bubble Sort",
+  "summary": "Bubble sort repeatedly swaps adjacent elements that are out of order, so each pass carries the largest remaining value to the end. Stopping when a pass makes no swaps turns the best case (already sorted input) into a single O(n) pass.",
+  "points": [
+   "After pass k, the last k elements are in their final place.",
+   "Early exit: no swaps in a pass means the array is sorted.",
+   "O(n²) comparisons in the worst case; stable and in-place."
+  ],
+  "time": "O(n²)",
+  "space": "O(1)",
+  "id": "dsa8"
+ },
+ {
+  "module": "DSA · Module IV",
+  "title": "Quick Sort",
+  "summary": "Quick sort picks a pivot, partitions the array so smaller elements sit on its left and larger ones on its right, then sorts each side recursively. It averages O(n log n) and sorts in place, but already-sorted input with a last-element pivot hits the O(n²) worst case.",
+  "points": [
+   "Lomuto partition: the pivot is the last element; i marks the end of the smaller-than-pivot region.",
+   "Average O(n log n), worst O(n²); a random pivot makes the worst case unlikely.",
+   "Not stable; uses O(log n) stack on average."
+  ],
+  "time": "O(n log n) avg",
+  "space": "O(log n)",
+  "id": "dsa9"
+ },
+ {
+  "module": "DSA · Module V",
+  "title": "Binary Search Tree",
+  "summary": "In a binary search tree, every key in a node's left subtree is smaller than the node and every key in its right subtree is larger. Search, insert and delete each follow one path from the root, so they cost O(h). An inorder traversal visits the keys in sorted order.",
+  "points": [
+   "Inorder (left, node, right) prints the keys sorted.",
+   "Balanced tree: h ≈ log n. Keys inserted in sorted order: h = n, so it behaves like a linked list.",
+   "Height of an empty tree is 0 here (1 for a single node)."
+  ],
+  "time": "O(h) per operation",
+  "space": "O(n)",
+  "id": "dsa10"
+ },
+ {
+  "module": "DSA · Module V",
+  "title": "Graph BFS & DFS",
+  "summary": "Both traversals visit every reachable vertex exactly once. BFS uses a queue and visits by distance: all neighbours first, then their neighbours. That is why it finds shortest paths in unweighted graphs. DFS uses recursion (or a stack) and goes as deep as possible before backtracking.",
+  "points": [
+   "Mark a vertex visited when it is first discovered, so it is never queued twice.",
+   "Both are O(V + E) with adjacency lists (O(V²) with a matrix).",
+   "BFS: shortest paths, levels. DFS: cycles, topological order, connected components."
+  ],
+  "time": "O(V + E)",
+  "space": "O(V)",
+  "id": "dsa11"
+ }
+]

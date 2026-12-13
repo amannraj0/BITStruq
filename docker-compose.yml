@@ -1,0 +1,20 @@
+# Local stack: Postgres + API. Run the website with `cd frontend && npm run dev` (it proxies /api to :8000).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bitstruq
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/bitstruq
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      JUDGE0_API_KEY: ${JUDGE0_API_KEY:-}
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }

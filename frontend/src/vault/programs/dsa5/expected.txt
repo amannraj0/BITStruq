@@ -1,0 +1,3 @@
+Enqueue 4: queue full
+Dequeued: 1
+Queue: 2 3 4

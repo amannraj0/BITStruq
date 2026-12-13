@@ -1,26 +1,24 @@
-# Environment variables
+# secrets
 .env
 *.env
+!.env.example
+.vercel
 
 # Python
 __pycache__/
 *.py[cod]
-
-# Virtual environments
-venv/
 .venv/
-env/
+venv/
+.pytest_cache/
+.ruff_cache/
 
-# IDE
+# Node
+node_modules/
+frontend/dist/
+
+# editors / OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Logs
 *.log
-
-# Temporary files
-*.tmp
